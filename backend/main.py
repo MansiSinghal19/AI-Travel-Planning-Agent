@@ -1,3 +1,4 @@
+import math
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
@@ -76,7 +77,8 @@ def calculate_real_trip_cost(
     interests: list[str]
 ):
     # Calculate accommodation cost
-    stay_cost = destination_info["stay"][f"{stay_type}_per_night"] * (days - 1)
+    rooms = math.ceil(travelers / 2)
+    stay_cost = destination_info["stay"][f"{stay_type}_per_night"] * (days - 1) * rooms
 
     # Calculate food cost
     food_cost = (
@@ -97,7 +99,7 @@ def calculate_real_trip_cost(
 
     for activity in destination_info["activities"]:
         if activity["category"] in interests:
-            activity_cost += activity["estimated_cost"]
+            activity_cost += activity["estimated_cost"] * travelers
 
     # Calculate total estimated trip cost
     total_cost = (
