@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
 from datetime import date
@@ -150,9 +150,14 @@ def get_food_level(food: str):
         return "standard"
     else:
         return "flexible"
+    
     # find a destination in our travel data
-def get_destination_data(destination:str):
-    return destination_data.get(destination)
+def get_destination_data(destination: str):
+    for city, info in destination_data.items():
+        if city.lower() == destination.strip().lower():
+            return info
+    return None
+
 @app.get("/")
 def home():
     return{"message":"AI Travel Planning Agent API is running!"}
@@ -172,6 +177,8 @@ def plan_trip(trip: TripRequest):
     budget_analysis = analyze_budget(trip.budget)
 
     destination_info = get_destination_data(trip.destination)
+    if destination_info is None:
+        raise HTTPException(status_code=404, detail="Destination not found")
 
     
     if budget_analysis["status"]== "insufficient":
