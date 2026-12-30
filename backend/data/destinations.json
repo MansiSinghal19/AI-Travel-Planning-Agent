@@ -1,0 +1,186 @@
+{
+  "Jaipur": {
+    "stay": {
+      "budget_per_night": 1000,
+      "standard_per_night": 3000,
+      "comfortable_per_night": 7000
+    },
+    "food_per_person_per_day": 600,
+    "local_transport_per_person_per_day": 500,
+    "activities": [
+      {
+        "name": "Hawa Mahal",
+        "category": "history",
+        "estimated_cost": 200
+      },
+      {
+        "name": "Amber Fort",
+        "category": "history",
+        "estimated_cost": 200
+      },
+      {
+        "name": "City Palace",
+        "category": "history",
+        "estimated_cost": 300
+      },
+      {
+        "name": "Jaipur Food Experience",
+        "category": "food",
+        "estimated_cost": 800
+      },
+      {
+        "name": "Local Market Shopping",
+        "category": "shopping",
+        "estimated_cost": 500
+      }
+    ]
+  },
+
+  "Agra": {
+    "stay": {
+      "budget_per_night": 1200,
+      "standard_per_night": 3000,
+      "comfortable_per_night": 6500
+    },
+    "food_per_person_per_day": 600,
+    "local_transport_per_person_per_day": 400,
+    "activities": [
+      {
+        "name": "Taj Mahal",
+        "category": "history",
+        "estimated_cost": 250
+      },
+      {
+        "name": "Agra Fort",
+        "category": "history",
+        "estimated_cost": 50
+      },
+      {
+        "name": "Mehtab Bagh",
+        "category": "nature",
+        "estimated_cost": 50
+      },
+      {
+        "name": "Agra Food Experience",
+        "category": "food",
+        "estimated_cost": 600
+      },
+      {
+        "name": "Local Handicraft Shopping",
+        "category": "shopping",
+        "estimated_cost": 500
+      }
+    ]
+  },
+
+  "Rishikesh": {
+    "stay": {
+      "budget_per_night": 800,
+      "standard_per_night": 2500,
+      "comfortable_per_night": 6000
+    },
+    "food_per_person_per_day": 500,
+    "local_transport_per_person_per_day": 200,
+    "activities": [
+      {
+        "name": "Ganga Aarti",
+        "category": "spiritual",
+        "estimated_cost": 0
+      },
+      {
+        "name": "River Rafting",
+        "category": "adventure",
+        "estimated_cost": 1200
+      },
+      {
+        "name": "Yoga Class",
+        "category": "wellness",
+        "estimated_cost": 300
+      },
+      {
+        "name": "Waterfall Trek",
+        "category": "adventure",
+        "estimated_cost": 300
+      },
+      {
+        "name": "Food Experience",
+        "category": "food",
+        "estimated_cost": 500
+      }
+    ]
+  },
+
+  "Manali": {
+    "stay": {
+      "budget_per_night": 700,
+      "standard_per_night": 2200,
+      "comfortable_per_night": 5500
+    },
+    "food_per_person_per_day": 650,
+    "local_transport_per_person_per_day": 400,
+    "activities": [
+      {
+        "name": "Solang Valley",
+        "category": "adventure",
+        "estimated_cost": 500
+      },
+      {
+        "name": "Local Sightseeing",
+        "category": "nature",
+        "estimated_cost": 400
+      },
+      {
+        "name": "Old Manali",
+        "category": "exploration",
+        "estimated_cost": 200
+      },
+      {
+        "name": "Adventure Activity",
+        "category": "adventure",
+        "estimated_cost": 2500
+      },
+      {
+        "name": "Local Food Experience",
+        "category": "food",
+        "estimated_cost": 600
+      }
+    ]
+  },
+
+  "Goa": {
+    "stay": {
+      "budget_per_night": 1200,
+      "standard_per_night": 3500,
+      "comfortable_per_night": 8000
+    },
+    "food_per_person_per_day": 800,
+    "local_transport_per_person_per_day": 500,
+    "activities": [
+      {
+        "name": "Beach Day",
+        "category": "nature",
+        "estimated_cost": 0
+      },
+      {
+        "name": "Scuba Diving",
+        "category": "adventure",
+        "estimated_cost": 4000
+      },
+      {
+        "name": "Water Sports",
+        "category": "adventure",
+        "estimated_cost": 2000
+      },
+      {
+        "name": "Goa Food Experience",
+        "category": "food",
+        "estimated_cost": 800
+      },
+      {
+        "name": "Local Market Shopping",
+        "category": "shopping",
+        "estimated_cost": 600
+      }
+    ]
+  }
+}

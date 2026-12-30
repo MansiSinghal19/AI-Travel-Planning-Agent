@@ -1,9 +1,14 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+import json
 
 app=FastAPI()
 
-class tripRequest(BaseModel):
+#load destination data from our local JSON file
+with open("data/destinations.json","r")as file:
+    destination_data =json.load(file)
+
+class TripRequest(BaseModel):
     from_location:str
     destination:str
     travelers:int
@@ -14,15 +19,205 @@ class tripRequest(BaseModel):
     food:str
     trip_style:str
 
+class TripPlan(BaseModel):
+    plan_name:str
+    destination:str
+    estimated_budget:int
+    stay:str
+    transport:str
+    activities:list[str]
+    food:str
+
+class TripResponse(BaseModel):
+    budget_status:str
+    minimum_budget:int
+    budget_message:str
+    plans:list[TripPlan]
+
+def analyze_budget(budget:int):
+    minimum_budget = 12000
+
+    if budget<minimum_budget:
+        return {
+            "status":"insufficient",
+            "minimum_budget":minimum_budget,
+            "message":"your budget is below the minimum estimated budget."
+        }
+
+    elif budget<20000:
+        return{
+            "status":"budget",
+            "minimum_budget":minimum_budget,
+            "message":"Budget plan is possible."
+        }
+
+    elif budget<30000:
+        return {
+            "status":"comfort",
+            "minimum_budget":minimum_budget,
+            "message":"comfort plan is possible."
+        }
+    else:
+        return{
+            "status":"premium",
+            "minimum_budget":minimum_budget,
+            "message":"premium plan is possible."
+        }
+
+def calculate_real_trip_cost(
+    destination_info: dict,
+    travelers: int,
+    days: int,
+    stay_type: str,
+    interests: list[str]
+):
+    # Calculate accommodation cost
+    stay_cost = destination_info["stay"][f"{stay_type}_per_night"] * (days - 1)
+
+    # Calculate food cost
+    food_cost = (
+        destination_info["food_per_person_per_day"]
+        * travelers
+        * days
+    )
+
+    # Calculate local transportation cost
+    local_transport_cost = (
+        destination_info["local_transport_per_person_per_day"]
+        * travelers
+        * days
+    )
+
+    # Calculate activities based on user's interests
+    activity_cost = 0
+
+    for activity in destination_info["activities"]:
+        if activity["category"] in interests:
+            activity_cost += activity["estimated_cost"]
+
+    # Calculate total estimated trip cost
+    total_cost = (
+        stay_cost
+        + food_cost
+        + local_transport_cost
+        + activity_cost
+    )
+
+    return int(total_cost)
+
+def calculate_plan_budget(budget: int, plan_type: str, transport_level: str,food_level:str):
+    if plan_type == "budget":
+        base_cost = budget * 0.70
+
+    elif plan_type == "standard":
+        base_cost = budget * 0.85
+
+    else:
+        base_cost = budget
+
+    if transport_level == "fast":
+        base_cost += budget * 0.05
+
+    elif transport_level == "economical":
+        base_cost -= budget * 0.05
+
+    if food_level == "special":
+        base_cost +=budget *0.05    
+
+    return min(int(base_cost),budget)
+
+def get_transport_level(transport:str):
+    if transport == "flight":
+        return "fast"
+
+    elif transport == "train":
+        return "balanced"
+
+    elif transport == "bus":
+        return "economical"
+
+    else:
+        return "flexible"  
+      
+def get_food_level(food: str):
+    if food == "vegan":
+        return "special"
+    elif food in ["vegetarian", "non-vegetarian"]:
+        return "standard"
+    else:
+        return "flexible"
+    # find a destination in our travel data
+def get_destination_data(destination:str):
+    return destination_data.get(destination)
 @app.get("/")
 def home():
     return{"message":"AI Travel Planning Agent API is running!"}
 
-@app.post("/plan-trip")
-def plan_trip(trip: tripRequest):
-    return{
-        "message":"Trip request received successfully",
-        "destination": trip.destination,
-        "budget":trip.budget,
-        "travelers":trip.travelers
-    }
+# Temporary endpoint to test destination data
+@app.get("/destination/{destination}")
+def get_destination(destination: str):
+    destination_info = get_destination_data(destination)
+
+    if destination_info is None:
+        return {"message": "Destination not found"}
+
+    return destination_info
+
+@app.post("/plan-trip", response_model=TripResponse)
+def plan_trip(trip: TripRequest):
+    budget_analysis = analyze_budget(trip.budget)
+
+    destination_info = get_destination_data(trip.destination)
+
+    
+    if budget_analysis["status"]== "insufficient":
+        return TripResponse(
+            budget_status=budget_analysis["status"],
+            minimum_budget=budget_analysis["minimum_budget"],
+            budget_message=budget_analysis["message"],
+            plans=[]
+        )
+
+    transport_level = get_transport_level(trip.transport)
+    food_level = get_food_level(trip.food)
+
+ 
+
+    plan_a =TripPlan(
+        plan_name="Budget Explorer",
+        destination=trip.destination,
+        estimated_budget=calculate_plan_budget(trip.budget,"budget",transport_level,food_level),
+        stay=trip.stay,
+        transport=trip.transport,
+        activities=trip.interests,
+        food=trip.food,
+    )
+
+    plan_b =TripPlan(
+        plan_name="Balanced Explorer",
+        destination=trip.destination,
+        estimated_budget=calculate_plan_budget(trip.budget,"standard",transport_level,food_level),
+        stay="standard",
+        transport=trip.transport,
+        activities=trip.interests,
+        food=trip.food,
+    )
+
+    plan_c =TripPlan(
+        plan_name="Comfort Explorer",
+        destination=trip.destination,
+        estimated_budget=calculate_plan_budget(trip.budget, "comfortable",transport_level ,food_level),
+        stay="comfortable",
+        transport=trip.transport,
+        activities=trip.interests,
+        food=trip.food,
+        )
+
+    plans =[plan_a,plan_b,plan_c]
+
+    return TripResponse(
+        budget_status=budget_analysis["status"],
+        minimum_budget=budget_analysis["minimum_budget"],
+        budget_message=budget_analysis["message"],
+        plans=plans
+     )
