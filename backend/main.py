@@ -1,5 +1,7 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+from typing import Literal
+from datetime import date
 import json
 
 app=FastAPI()
@@ -9,15 +11,17 @@ with open("data/destinations.json","r")as file:
     destination_data =json.load(file)
 
 class TripRequest(BaseModel):
-    from_location:str
-    destination:str
-    travelers:int
-    budget:int
-    stay:str
-    transport:str
-    interests:list[str]
-    food:str
-    trip_style:str
+    from_location: str
+    destination: str
+    travelers: int = Field(ge=1, le=20)
+    days: int = Field(ge=1, le=30)
+    travel_date: date
+    budget: int = Field(gt=0)
+    stay: Literal["budget", "standard", "comfortable"]
+    transport: Literal["train", "bus", "flight"]
+    interests: list[str]
+    food: Literal["vegetarian", "non-vegetarian", "vegan"]
+    trip_style: str
 
 class TripPlan(BaseModel):
     plan_name:str
