@@ -202,46 +202,35 @@ def plan_trip(trip: TripRequest):
             plans=[]
         )
 
-    transport_level = get_transport_level(trip.transport)
-    food_level = get_food_level(trip.food)
+    travel_cost = get_travel_cost(trip.from_location, trip.destination, trip.transport, trip.travelers)
 
- 
+    if travel_cost is None:
+        raise HTTPException(status_code=404, detail="No fare data for this route and transport")
 
-    plan_a =TripPlan(
-        plan_name="Budget Explorer",
-        destination=trip.destination,
-        estimated_budget=calculate_plan_budget(trip.budget,"budget",transport_level,food_level),
-        stay=trip.stay,
-        transport=trip.transport,
-        activities=trip.interests,
-        food=trip.food,
-    )
+    tiers = [
+        ("Budget Explorer", "budget"),
+        ("Balanced Explorer", "standard"),
+        ("Comfort Explorer", "comfortable"),
+    ]
 
-    plan_b =TripPlan(
-        plan_name="Balanced Explorer",
-        destination=trip.destination,
-        estimated_budget=calculate_plan_budget(trip.budget,"standard",transport_level,food_level),
-        stay="standard",
-        transport=trip.transport,
-        activities=trip.interests,
-        food=trip.food,
-    )
+    plans = []
 
-    plan_c =TripPlan(
-        plan_name="Comfort Explorer",
-        destination=trip.destination,
-        estimated_budget=calculate_plan_budget(trip.budget, "comfortable",transport_level ,food_level),
-        stay="comfortable",
-        transport=trip.transport,
-        activities=trip.interests,
-        food=trip.food,
-        )
+    for plan_name, stay_type in tiers:
+        trip_cost = calculate_real_trip_cost(destination_info, trip.travelers, trip.days, stay_type, trip.interests)
 
-    plans =[plan_a,plan_b,plan_c]
+        plans.append(TripPlan(
+            plan_name=plan_name,
+            destination=trip.destination,
+            estimated_budget=trip_cost + travel_cost,
+            stay=stay_type,
+            transport=trip.transport,
+            activities=trip.interests,
+            food=trip.food,
+        ))
 
     return TripResponse(
         budget_status=budget_analysis["status"],
         minimum_budget=budget_analysis["minimum_budget"],
         budget_message=budget_analysis["message"],
         plans=plans
-     )
+    ) 
