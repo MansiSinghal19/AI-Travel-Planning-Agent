@@ -11,6 +11,9 @@ app=FastAPI()
 with open("data/destinations.json","r")as file:
     destination_data =json.load(file)
 
+with open("data/routes.json", "r") as file:
+    route_data = json.load(file)
+
 class TripRequest(BaseModel):
     from_location: str
     destination: str
@@ -68,6 +71,14 @@ def analyze_budget(budget:int):
             "minimum_budget":minimum_budget,
             "message":"premium plan is possible."
         }
+def get_travel_cost(from_location: str, destination: str, transport: str, travelers: int):
+    for start, places in route_data.items():
+        if start.lower() == from_location.strip().lower():
+            for city, fares in places.items():
+                if city.lower() == destination.strip().lower():
+                    if transport in fares:
+                        return fares[transport] * 2 * travelers
+    return None
 
 def calculate_real_trip_cost(
     destination_info: dict,

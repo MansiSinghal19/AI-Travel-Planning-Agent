@@ -1,0 +1,9 @@
+{
+  "Delhi": {
+    "Jaipur": { "train": 400, "bus": 500, "flight": 3500 },
+    "Agra": { "train": 350, "bus": 400 },
+    "Rishikesh": { "train": 350, "bus": 500 },
+    "Manali": { "bus": 1200, "flight": 6000 },
+    "Goa": { "train": 900, "bus": 2500, "flight": 6000 }
+  }
+}
