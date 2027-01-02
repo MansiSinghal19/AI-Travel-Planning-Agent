@@ -103,6 +103,14 @@ function TripForm() {
       {result && (
         <div className="mt-8">
           <p className="mb-4 text-center">{result.budget_message}</p>
+            <div className="mb-6 text-center">
+            <h3 className="font-bold text-forest">Weather forecast</h3>
+            {result.weather.length === 0 && <p>Forecast not available for these dates.</p>}
+            {result.weather.map((w) => (
+              <p key={w.date}>{w.date}: {w.min}°C to {w.max}°C, rain {w.rain}%</p>
+            ))}
+            <a className="text-sm underline" href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+          </div>
           <div className="grid gap-4 md:grid-cols-3">
             {result.plans.map((p) => (
               <div key={p.plan_name} className="rounded-2xl bg-white p-5 shadow">

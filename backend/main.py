@@ -4,6 +4,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
 from datetime import date
+from weather import get_weather
 import json
 
 app=FastAPI()
@@ -49,6 +50,7 @@ class TripResponse(BaseModel):
     minimum_budget:int
     budget_message:str
     plans:list[TripPlan]
+    weather: list[dict] = []
 
 def analyze_budget(budget:int):
     minimum_budget = 12000
@@ -240,5 +242,6 @@ def plan_trip(trip: TripRequest):
         budget_status=budget_analysis["status"],
         minimum_budget=budget_analysis["minimum_budget"],
         budget_message=budget_analysis["message"],
-        plans=plans
+               plans=plans,
+        weather=get_weather(trip.destination, trip.travel_date, trip.days)
     ) 
