@@ -19,7 +19,9 @@ const box = 'mt-1 w-full rounded-lg border border-sage p-2'
 
 function TripForm() {
   const [form, setForm] = useState(start)
-  const [preview, setPreview] = useState(null)
+  const [result, setResult] = useState(null)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -32,9 +34,27 @@ function TripForm() {
     setForm({ ...form, interests: list })
   }
 
-  function handleSubmit(e) {
+    async function handleSubmit(e) {
     e.preventDefault()
-    setPreview({ ...form, travelers: Number(form.travelers), days: Number(form.days), budget: Number(form.budget) })
+    setLoading(true)
+    setError('')
+    setResult(null)
+    try {
+      const res = await fetch('http://127.0.0.1:8000/plan-trip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, travelers: Number(form.travelers), days: Number(form.days), budget: Number(form.budget) }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check your inputs')
+      }
+      setResult(data)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
   }
 
   function input(name, label, type, extra) {
@@ -75,11 +95,26 @@ function TripForm() {
         </div>
 
         <button className="rounded-full bg-gold py-3 font-semibold md:col-span-2">
-          Generate My Travel Plan
+                     {loading ? 'Planning...' : 'Generate My Travel Plan'}
         </button>
       </form>
 
-      {preview && <pre className="mt-4 overflow-x-auto rounded-lg bg-white p-4">{JSON.stringify(preview, null, 2)}</pre>}
+            {error && <p className="mt-4 text-center text-red-600">{error}</p>}
+      {result && (
+        <div className="mt-8">
+          <p className="mb-4 text-center">{result.budget_message}</p>
+          <div className="grid gap-4 md:grid-cols-3">
+            {result.plans.map((p) => (
+              <div key={p.plan_name} className="rounded-2xl bg-white p-5 shadow">
+                <h3 className="font-bold text-forest">{p.plan_name}</h3>
+                <p className="my-2 text-2xl font-bold">₹{p.estimated_budget}</p>
+                <p className="capitalize">{p.stay} stay, {p.transport}</p>
+                <p>{p.estimated_budget <= Number(form.budget) ? '✅ Within budget' : '⚠️ Over budget'}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import math
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Literal
@@ -6,6 +7,13 @@ from datetime import date
 import json
 
 app=FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 #load destination data from our local JSON file
 with open("data/destinations.json","r")as file:
